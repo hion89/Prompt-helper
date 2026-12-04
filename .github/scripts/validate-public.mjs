@@ -4,7 +4,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-export const PUBLIC_FILES = new Set(['README.md', 'docs/.nojekyll', 'docs/index.html', 'docs/support.html', 'docs/privacy-policy.html',
+export const PUBLIC_FILES = new Set(['README.md', 'docs/.nojekyll', 'docs/index.html', 'docs/support.html', 'docs/privacy-policy.html', 'docs/desktop-privacy-policy.html',
   'docs/assets/malgyeol-icon.png', 'docs/registry/manifest.json', '.github/workflows/pages.yml', '.github/scripts/validate-public.mjs']);
 // Frozen, manually reviewed reference release. No directory-wide source allowance.
 export const REFERENCE_FILES = Object.freeze({
