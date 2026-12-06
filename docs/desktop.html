@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>말결 · 쓰던 앱에서 바로 다듬는 AI 프롬프트</title>
+<meta name="description" content="쓰던 앱에서 글을 선택하고 Optimize만 누르세요. 말결이 AI가 더 잘 알아듣는 프롬프트로 다듬어 복사해 드려요. Windows 무료 앱.">
+<meta name="theme-color" content="#1d5e46">
+<link rel="icon" type="image/png" href="assets/malgyeol-icon.png">
+<!-- 카카오톡·메신저 미리보기. 다른 주소에 올리면 og:url / og:image 를 그 주소로 바꾸세요. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="말결 · 쓰던 앱에서 바로 다듬는 AI 프롬프트">
+<meta property="og:description" content="글 선택 → 초록색 바 → Optimize → Ctrl+V. Windows용 무료 앱">
+<meta property="og:url" content="https://hion89.github.io/Prompt-helper/desktop.html">
+<meta property="og:image" content="https://hion89.github.io/Prompt-helper/assets/malgyeol-icon.png">
+<style>
+:root{--bg:#fbf8ef;--ink:#20302a;--muted:#5b6b63;--green:#1d5e46;--green2:#24694f;--soft:#dfe9da;--line:#d9e2dc;--card:#fff}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--green)}
+.wrap{max-width:560px;margin:0 auto;padding:28px 20px calc(48px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+header img{width:36px;height:36px;border-radius:9px}
+header small{margin-left:auto;font-weight:600;font-size:12px;color:var(--green);background:var(--soft);padding:4px 10px;border-radius:99px}
+h1{font-size:clamp(26px,7.4vw,34px);line-height:1.3;margin:26px 0 10px;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--green)}
+.lead{color:var(--muted);margin:0 0 22px}
+h2{font-size:21px;line-height:1.35;margin:42px 0 14px;letter-spacing:-.01em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+.chips li{font-size:13px;font-weight:600;padding:5px 11px;border:1px solid var(--line);border-radius:99px;background:var(--card)}
+
+/* ---------- 데모 (애니메이션 목업) ---------- */
+.demo{margin:0;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:14px;box-shadow:0 10px 30px #1d5e4614}
+.demo video,.demo img.media{display:block;width:100%;border-radius:12px}
+.screen{position:relative;aspect-ratio:4/4.3;border-radius:12px;background:linear-gradient(#eef3ef,#e6ede8);overflow:hidden;font-size:13px}
+.bar{position:absolute;top:9px;left:50%;width:84px;height:8px;margin-left:-42px;border-radius:99px;background:rgba(36,105,79,.68);transition:box-shadow .3s,background .3s}
+.win{position:absolute;left:7%;right:7%;border-radius:10px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px #20302a14}
+.win .tt{font-size:11px;color:var(--muted);padding:5px 10px;border-bottom:1px solid #eef1ef;display:flex;gap:5px;align-items:center}
+.win .tt i{width:7px;height:7px;border-radius:50%;background:#d6ddd8}
+.win .bd{padding:9px 11px;line-height:1.55}
+.memo{top:104px}
+.chat{bottom:12px}
+.chat .bd{min-height:62px;color:#9aa6a0}
+.sel{background-image:linear-gradient(#bcd7ff,#bcd7ff);background-repeat:no-repeat;background-size:0 100%;transition:background-size .9s ease}
+.mini{position:absolute;top:24px;left:50%;width:172px;margin-left:-86px;padding:9px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 26px #20302a2e;opacity:0;transform:translateY(-8px) scale(.96);transition:opacity .25s,transform .25s;z-index:3}
+.mini .row{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-bottom:7px}
+.mini button{all:unset;display:block;width:100%;text-align:center;font-weight:700;color:#fff;background:var(--green2);border-radius:8px;padding:6px 0;transition:transform .15s,background .15s}
+.toast{position:absolute;left:50%;top:56%;transform:translate(-50%,6px);padding:6px 13px;border-radius:99px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;opacity:0;transition:opacity .25s,transform .25s;z-index:4;white-space:nowrap}
+.pasted{display:none;color:var(--ink)}
+.kbd{position:absolute;right:10%;bottom:62px;padding:3px 8px;border-radius:6px;background:#fff;border:1px solid #c9d3cd;box-shadow:0 2px 0 #c9d3cd;font:600 12px/1.4 ui-monospace,Consolas,monospace;opacity:0;transition:opacity .25s;z-index:2}
+.tap{position:absolute;width:22px;height:22px;border-radius:50%;background:#1d5e4640;border:2px solid #1d5e46aa;opacity:0;pointer-events:none;z-index:5;transition:opacity .2s}
+
+.demo[data-scene="1"] .sel,.demo[data-scene="2"] .sel,.demo[data-scene="3"] .sel{background-size:100% 100%}
+.demo[data-scene="2"] .bar{background:#1d5e46;box-shadow:0 0 0 4px #dfe9daee}
+.demo[data-scene="2"] .tap-bar{opacity:1}
+.demo[data-scene="2"] .mini,.demo[data-scene="3"] .mini{opacity:1;transform:none}
+.demo[data-scene="3"] .mini button{background:#174c39;transform:scale(.95)}
+.demo[data-scene="3"] .tap-opt{opacity:1}
+.demo[data-scene="3"] .toast{opacity:1;transform:translate(-50%,0)}
+.demo[data-scene="4"] .ph{display:none}
+.demo[data-scene="4"] .pasted{display:inline}
+.demo[data-scene="4"] .chat{border-color:var(--green2);box-shadow:0 0 0 3px var(--soft)}
+.demo[data-scene="4"] .kbd{opacity:1}
+.tap-bar{top:3px;left:calc(50% - 11px)}
+.tap-opt{top:58px;left:calc(50% - 11px)}
+
+.steps{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.steps li{font-size:12px;line-height:1.35;text-align:center;padding:8px 4px;border-radius:10px;color:var(--muted);background:#f4f6f4;transition:background .25s,color .25s}
+.steps b{display:block;font-size:11px;margin-bottom:2px}
+.demo[data-scene="1"] .steps li:nth-child(1),.demo[data-scene="2"] .steps li:nth-child(2),.demo[data-scene="3"] .steps li:nth-child(3),.demo[data-scene="4"] .steps li:nth-child(4){background:var(--green);color:#fff}
+
+/* ---------- 설치 ---------- */
+.install{margin-top:28px;padding:20px;border-radius:20px;background:var(--green);color:#fff}
+.install h2{margin:0 0 6px;color:#fff}
+.install p{margin:0 0 16px;color:#dfe9da;font-size:15px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:12px 16px;border:0;border-radius:14px;font-family:inherit;font-weight:700;font-size:16px;line-height:1.3;text-decoration:none;cursor:pointer}
+.btn+.btn{margin-top:10px}
+.btn.primary{background:#fff;color:var(--green)}
+.btn.ghost{background:transparent;color:#fff;border:1.5px solid #ffffff80}
+.btn:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
+.how{margin:16px 0 0;padding:14px 16px;border-radius:14px;background:#ffffff14;font-size:14px;line-height:1.6}
+.how ol{margin:6px 0 0;padding-left:20px}
+.how code{font:600 13px ui-monospace,Consolas,monospace;background:#ffffff22;padding:1px 6px;border-radius:5px;word-break:break-all}
+.note{font-size:13px;color:#dfe9da;margin:12px 0 0;min-height:1.2em}
+[hidden]{display:none!important}
+
+/* ---------- 기능 ---------- */
+.cards{display:grid;gap:10px}
+.card{padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.card h3{margin:0 0 4px;font-size:16px}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.modes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.modes span{font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--green)}
+details{border-bottom:1px solid var(--line);padding:12px 2px}
+summary{font-weight:700;cursor:pointer}
+details p{margin:8px 0 0;color:var(--muted);font-size:14.5px}
+footer{margin-top:40px;font-size:13px;color:var(--muted);text-align:center}
+footer a{margin:0 6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="assets/malgyeol-icon.png" alt="" width="36" height="36">말결<small>Windows 앱</small></header>
+
+  <h1>쓰던 앱에서 글을 고르고,<br><em>클릭 한 번</em>이면 AI가 더 잘 알아듣는 프롬프트로</h1>
+  <p class="lead">ChatGPT, Gemini, Claude 어디에 보내든 Optimize만 누르세요. 다듬은 결과가 자동으로 복사돼요.</p>
+  <ul class="chips"><li>Windows 10·11</li><li>무료</li><li>개발자 서버 없음</li><li>광고 없음</li></ul>
+
+  <!-- 데모: 영상/GIF가 준비되면 아래 스크립트의 DEMO_MEDIA 에 파일 경로만 넣으세요. -->
+  <figure class="demo" id="demo" data-scene="4" aria-label="말결 사용 흐름 데모">
+    <div class="screen" aria-hidden="true">
+      <div class="bar"></div><span class="tap tap-bar"></span>
+      <div class="win memo"><div class="tt"><i></i><i></i><i></i>메모장</div>
+        <div class="bd"><span class="sel">회의록 요약해줘 짧게 근데 숫자랑 결정사항은 빼지 말고</span></div></div>
+      <div class="mini"><div class="row"><span>Default</span><span>ChatGPT</span></div><button tabindex="-1">Optimize</button></div><span class="tap tap-opt"></span>
+      <div class="toast">✓ 다듬은 프롬프트를 복사했어요</div>
+      <span class="kbd">Ctrl + V</span>
+      <div class="win chat"><div class="tt"><i></i><i></i><i></i>AI 채팅</div>
+        <div class="bd"><span class="ph">메시지를 입력하세요</span><span class="pasted">아래 회의록을 5줄 이내로 요약해 주세요. 수치와 결정 사항은 빠짐없이 포함해 주세요.</span></div></div>
+    </div>
+    <ol class="steps">
+      <li><b>1</b>글 선택</li><li><b>2</b>초록색 바</li><li><b>3</b>Optimize</li><li><b>4</b>Ctrl+V</li>
+    </ol>
+  </figure>
+
+  <section class="install" id="install" aria-labelledby="install-title">
+    <h2 id="install-title">PC에서 설치하기</h2>
+    <p id="install-lead">말결은 Windows PC용 앱이에요. 카카오톡 ‘나와의 채팅’이나 메일로 링크를 PC에 보내 두면 나중에 바로 설치할 수 있어요.</p>
+
+    <div id="desktop-actions" hidden>
+      <a class="btn primary" id="store-web" href="https://apps.microsoft.com/detail/9N3SQ9CWS1BB" target="_blank" rel="noopener">Microsoft Store에서 무료로 받기</a>
+      <a class="btn ghost" id="store-app" href="ms-windows-store://pdp/?productid=9N3SQ9CWS1BB">Store 앱에서 바로 열기</a>
+    </div>
+
+    <div id="mobile-actions">
+      <button class="btn primary" id="share" type="button">PC로 링크 보내기</button>
+      <a class="btn ghost" id="mail" href="#">내 메일로 보내기</a>
+      <button class="btn ghost" id="copy" type="button">설치 링크 복사</button>
+    </div>
+    <p class="note" id="note" role="status" aria-live="polite"></p>
+
+    <div class="how">
+      <strong>PC에서 찾는 방법</strong>
+      <ol>
+        <li>PC에서 <b>Microsoft Store</b>를 열고 <b>“말결”</b>을 검색하세요.</li>
+        <li>또는 브라우저에 <code id="store-text">apps.microsoft.com/detail/9N3SQ9CWS1BB</code></li>
+      </ol>
+    </div>
+  </section>
+
+  <h2>이런 점이 달라요</h2>
+  <div class="cards">
+    <div class="card"><h3>쓰던 앱 그대로</h3><p>메모장, 브라우저, 메신저 어디서든 글을 선택하고 화면 가장자리의 작은 초록색 바를 누르면 돼요.</p></div>
+    <div class="card"><h3>목적에 맞는 5가지 모드</h3><p>군더더기 없이, 정확하게, 사람에게 보낼 글처럼 자연스럽게. 원하는 방향을 고르세요.</p>
+      <div class="modes"><span>Default</span><span>ECO</span><span>Precision</span><span>Natural</span><span>Custom</span></div></div>
+    <div class="card"><h3>내 뜻은 그대로</h3><p>숫자, 이름, 조건, “하지 마” 같은 표현을 지키고, 바뀌면 안 되는 부분은 잠금 도구로 고정할 수 있어요.</p></div>
+    <div class="card"><h3>내 PC에만 저장</h3><p>개발자 서버가 없어요. API 키와 프로필은 Windows 암호화로 PC에 저장되고, 글은 Optimize를 누를 때만 내 키로 Google Gemini에 전송돼요.</p></div>
+  </div>
+
+  <h2>자주 묻는 질문</h2>
+  <details><summary>정말 무료인가요?</summary><p>앱은 무료예요. 글을 다듬을 때 본인의 Google Gemini API 키를 쓰는데, Google AI Studio에서 무료로 발급할 수 있어요. 무료 등급 한도 안에서는 요금이 들지 않아요.</p></details>
+  <details><summary>API 키가 뭔지 몰라도 되나요?</summary><p>앱을 처음 실행하면 ‘말결 시작하기 (튜토리얼)’가 열려서 키 발급부터 등록까지 3분 정도면 함께 끝낼 수 있어요.</p></details>
+  <details><summary>휴대폰이나 Mac에서도 되나요?</summary><p>지금은 Windows 10·11 PC 전용이에요.</p></details>
+  <details><summary>내 글이 어디로 가나요?</summary><p>Optimize를 누른 글만 본인의 키로 Google Gemini에 직접 전송돼요. 무료 등급 키는 Google 약관에 따라 서비스 개선에 쓰일 수 있으니 민감한 정보는 넣지 마세요.</p></details>
+
+  <footer>
+    <a href="desktop-privacy-policy.html">개인정보처리방침</a>·<a href="support.html">문의</a>
+    <p>© 말결</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  // ── 설정 ─────────────────────────────────────────────
+  // 데모 영상/GIF 파일이 준비되면 경로를 넣으세요. 예: 'assets/malgyeol-demo.mp4' 또는 'assets/malgyeol-demo.gif'
+  const DEMO_MEDIA = '';
+  const STORE_ID = '9N3SQ9CWS1BB';
+  // ────────────────────────────────────────────────────
+
+  const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  // 포스터별 추적: ?utm_source=poster&utm_campaign=campus-a 같은 값을 Store 캠페인 ID(cid)로 넘겨요.
+  // Partner Center > 획득(Acquisitions) 보고서에서 cid별 설치 수를 볼 수 있어요.
+  const raw = [params.get('utm_source'), params.get('utm_campaign'), params.get('utm_content')].filter(Boolean).join('-');
+  const cid = raw.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 100);
+  const storeUrl = 'https://apps.microsoft.com/detail/' + STORE_ID + (cid ? '?cid=' + encodeURIComponent(cid) : '');
+  const storeApp = 'ms-windows-store://pdp/?productid=' + STORE_ID + (cid ? '&cid=' + encodeURIComponent(cid) : '');
+
+  $('store-web').href = storeUrl;
+  $('store-app').href = storeApp;
+
+  const shareText = '말결 – 쓰던 앱에서 글을 고르고 클릭 한 번으로 AI 프롬프트 다듬기 (Windows 무료 앱). PC에서 열어 설치하세요:';
+  $('mail').href = 'mailto:?subject=' + encodeURIComponent('[나에게] 말결 PC에서 설치하기') +
+    '&body=' + encodeURIComponent(shareText + '\n' + storeUrl + '\n\nPC의 Microsoft Store에서 “말결”을 검색해도 돼요.');
+
+  // Windows PC로 열었으면 바로 설치 버튼, 그 외(휴대폰·태블릿·Mac)는 PC로 보내기 버튼
+  const ua = navigator.userAgent;
+  const isWindowsPc = /Windows NT/.test(ua) && !/Mobile|Phone|Tablet/i.test(ua);
+  if (isWindowsPc) {
+    $('desktop-actions').hidden = false;
+    $('mobile-actions').hidden = true;
+    $('install-lead').textContent = '지금 PC로 보고 계시네요. 아래 버튼으로 바로 설치할 수 있어요.';
+  }
+
+  const note = msg => { $('note').textContent = msg; };
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(storeUrl); note('설치 링크를 복사했어요. 메신저의 ‘나와의 채팅’에 붙여 넣어 두세요.'); }
+    catch { note('복사하지 못했어요. 아래 주소를 직접 적어 두세요.'); }
+  };
+  $('copy').addEventListener('click', copy);
+  $('share').addEventListener('click', async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: '말결 PC에서 설치하기', text: shareText, url: storeUrl }); note('보냈어요. PC에서 링크를 열면 바로 설치할 수 있어요.'); }
+      catch (e) { if (e && e.name !== 'AbortError') copy(); }
+    } else copy();
+  });
+
+  // 데모
+  const demo = $('demo');
+  if (DEMO_MEDIA) {
+    const screen = demo.querySelector('.screen');
+    const media = /\.(mp4|webm)$/i.test(DEMO_MEDIA)
+      ? Object.assign(document.createElement('video'), { src: DEMO_MEDIA, autoplay: true, muted: true, loop: true, playsInline: true })
+      : Object.assign(document.createElement('img'), { src: DEMO_MEDIA, alt: '말결 사용 흐름: 글 선택, 초록색 바, Optimize, Ctrl+V', className: 'media' });
+    media.setAttribute('muted', ''); media.setAttribute('playsinline', '');
+    screen.replaceWith(media);
+    demo.querySelector('.steps').remove();
+    return;
+  }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // 마지막 장면을 정지 화면으로
+  const timeline = [[0, 1100], [1, 2000], [2, 2000], [3, 1900], [4, 3400]];
+  let i = 0;
+  const tick = () => { const [scene, ms] = timeline[i]; demo.dataset.scene = String(scene); i = (i + 1) % timeline.length; setTimeout(tick, ms); };
+  tick();
+})();
+</script>
+</body>
+</html>
