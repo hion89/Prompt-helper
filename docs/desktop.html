@@ -67,6 +67,8 @@ h2{font-size:21px;line-height:1.35;margin:42px 0 14px;letter-spacing:-.01em}
 
 .steps{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .steps li{font-size:12px;line-height:1.35;text-align:center;padding:8px 4px;border-radius:10px;color:var(--muted);background:#f4f6f4;transition:background .25s,color .25s}
+.steps li{cursor:pointer}.steps li:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.play{display:block;margin:12px auto 0;padding:8px 18px;border:1.5px solid var(--green);border-radius:99px;background:#fff;color:var(--green);font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}
 .steps b{display:block;font-size:11px;margin-bottom:2px}
 .demo[data-scene="1"] .steps li:nth-child(1),.demo[data-scene="2"] .steps li:nth-child(2),.demo[data-scene="3"] .steps li:nth-child(3),.demo[data-scene="4"] .steps li:nth-child(4){background:var(--green);color:#fff}
 
@@ -120,6 +122,7 @@ footer a{margin:0 6px}
       <div class="win chat"><div class="tt"><i></i><i></i><i></i>AI 채팅</div>
         <div class="bd"><span class="ph">메시지를 입력하세요</span><span class="pasted">아래 회의록을 5줄 이내로 요약해 주세요. 수치와 결정 사항은 빠짐없이 포함해 주세요.</span></div></div>
     </div>
+    <button class="play" id="play" type="button" hidden>▶ 동작 보기</button>
     <ol class="steps">
       <li><b>1</b>글 선택</li><li><b>2</b>초록색 바</li><li><b>3</b>Optimize</li><li><b>4</b>Ctrl+V</li>
     </ol>
@@ -230,11 +233,28 @@ footer a{margin:0 6px}
     demo.querySelector('.steps').remove();
     return;
   }
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // 마지막 장면을 정지 화면으로
+  // 장면 재생. 기기에서 '애니메이션 줄이기'를 켠 경우 자동 반복 대신 버튼으로 한 번 재생해요.
   const timeline = [[0, 1100], [1, 2000], [2, 2000], [3, 1900], [4, 3400]];
-  let i = 0;
-  const tick = () => { const [scene, ms] = timeline[i]; demo.dataset.scene = String(scene); i = (i + 1) % timeline.length; setTimeout(tick, ms); };
-  tick();
+  const steps = [...demo.querySelectorAll('.steps li')];
+  const play = $('play');
+  let timer = 0, i = 0, loop = true;
+  const show = scene => { demo.dataset.scene = String(scene); steps.forEach((li, k) => li.setAttribute('aria-current', k + 1 === scene ? 'step' : 'false')); };
+  const stop = () => { clearTimeout(timer); timer = 0; };
+  const tick = () => {
+    const [scene, ms] = timeline[i]; show(scene); i = (i + 1) % timeline.length;
+    if (!loop && i === 0) { timer = setTimeout(() => { stop(); play.hidden = false; }, ms); return; }
+    timer = setTimeout(tick, ms);
+  };
+  const start = repeat => { stop(); loop = repeat; i = 0; play.hidden = true; tick(); };
+  steps.forEach((li, k) => {
+    li.tabIndex = 0; li.setAttribute('role', 'button');
+    const pick = () => { stop(); show(k + 1); play.hidden = false; };
+    li.addEventListener('click', pick);
+    li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+  });
+  play.addEventListener('click', () => start(!reduced));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) { show(4); play.hidden = false; } else start(true);
 })();
 </script>
 </body>
