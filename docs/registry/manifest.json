@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "version": 60,
-  "file": "registry-60-54a62d659cfa.json",
-  "sha256": "54a62d659cfabc5c4e8cf3eb0f6f02b76867a7d0c1bf5f6db735edd16c24f4a3",
-  "bytes": 885584,
-  "generatedAt": "2026-12-12T16:52:14.966Z"
+  "version": 61,
+  "file": "registry-61-4cb6d1e7701d.json",
+  "sha256": "4cb6d1e7701d789e5fcb53f7df29e7481f087e4fa7c6ad614c16f3679b4ffd0d",
+  "bytes": 885545,
+  "generatedAt": "2026-12-13T15:56:48.823Z"
 }
